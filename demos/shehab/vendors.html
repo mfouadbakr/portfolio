@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BuildMarket - Verified Sellers</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#059669',
+                        premium: '#d97706',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { display: none; }
+        body { -ms-overflow-style: none; scrollbar-width: none; background-color: #e5e7eb; }
+        .app-container { max-width: 420px; margin: 0 auto; background-color: #f8fafc; min-height: 100vh; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-primary selection:text-white">
+
+    <div class="app-container flex flex-col pb-20">
+        
+        <!-- UNIFIED HEADER -->
+        <header class="bg-white px-4 py-3 shadow-sm sticky top-0 z-40 flex justify-between items-center border-b border-slate-100">
+            <!-- Profile Link (Left) -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='profile.html'">
+                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-indigo-600/20">B</div>
+                <div>
+                    <h1 class="font-bold text-sm tracking-tight text-slate-900" id="user-greeting">Loading...</h1>
+                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider" id="user-status-text">Free Plan</div>
+                </div>
+            </div>
+            <!-- Cart Trigger (Right) -->
+            <button onclick="openCartModal()" class="relative w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:scale-95 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                <span id="cart-counter-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-indigo-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-white hidden">0</span>
+            </button>
+        </header>
+
+        <!-- Dynamic Smart Search Bar -->
+        <div class="p-4 bg-white border-b border-slate-100 sticky top-[65px] z-30 flex justify-between items-center">
+            <div class="relative w-full">
+                <input type="text" id="vendor-search" oninput="handleSearch()" placeholder="Search supplier or material name..." 
+                    class="w-full bg-slate-50 border border-slate-200 p-3 pl-10 rounded-xl focus:outline-none focus:border-primary text-sm font-medium transition">
+                <svg class="w-5 h-5 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+        </div>
+
+        <!-- Dynamic Vendors List Feed -->
+        <main id="vendors-container" class="flex-1 p-4 space-y-4 overflow-y-auto">
+            <!-- Rendered dynamically via JS -->
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bg-white border-t border-slate-200 fixed bottom-0 w-full max-w-[420px] pb-safe z-40">
+            <div class="flex justify-around items-center p-3">
+                <button onclick="window.location.href='feed.html'" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+                    <span class="text-[10px] font-bold">Index</span>
+                </button>
+                <button class="flex flex-col items-center gap-1 text-primary">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                    <span class="text-[10px] font-bold">Vendors</span>
+                </button>
+                <button onclick="window.location.href='profile.html'" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    <span class="text-[10px] font-bold">Profile</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Calculator Modal (Locked E-commerce Pricing) -->
+        <div id="calc-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex-col justify-end max-w-[420px] mx-auto">
+            <div class="bg-white w-full rounded-t-3xl p-6 shadow-2xl transform transition-transform duration-300 translate-y-full max-h-[90vh] flex flex-col" id="calc-content">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-xl text-slate-800">Add to Purchase Cart</h3>
+                    <button onclick="closeCalculator()" class="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 font-bold hover:bg-slate-200">X</button>
+                </div>
+                
+                <div class="overflow-y-auto space-y-4 flex-1 pb-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1.5">Selected Item</label>
+                        <div class="w-full bg-slate-50 p-3 rounded-xl border border-slate-200 text-slate-800 font-bold text-sm" id="calc-item-name">-</div>
+                    </div>
+
+                    <!-- LCOKED MERCHANT RETAIL VALUE -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex justify-between items-center">
+                        <div>
+                            <span class="text-xs font-bold text-slate-500 uppercase">Listed Vendor Price</span>
+                            <span class="text-[9px] text-slate-400 block mt-0.5" id="calc-item-logistics">-</span>
+                        </div>
+                        <span class="text-sm font-extrabold text-secondary"><span id="calc-avg-rate">0</span> EGP / <span id="calc-unit-label"></span></span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-1.5">Quantity (<span id="calc-unit" class="text-primary font-bold"></span>)</label>
+                        <input type="number" id="calc-qty" placeholder="Enter quantity..." class="w-full border-2 border-slate-200 p-3 rounded-xl focus:outline-none focus:border-primary font-bold text-lg" oninput="calculateTotal()">
+                    </div>
+
+                    <div class="bg-primary/5 rounded-2xl p-4 border border-primary/20 text-center">
+                        <p class="text-xs font-bold text-slate-500 mb-1">Subtotal Price</p>
+                        <div class="flex items-end justify-center gap-1">
+                            <span id="calc-result" class="text-4xl font-extrabold text-primary">0</span>
+                            <span class="text-sm font-bold text-primary mb-1">EGP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-2 border-t border-slate-100">
+                    <button onclick="addItemToEstimate()" class="flex-1 py-3.5 rounded-xl bg-indigo-600 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 active:scale-95 transition">
+                        Add to Purchase Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compiled Estimate Bill Modal (Grouped by Vendor) -->
+        <div id="cart-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex-col justify-end max-w-[420px] mx-auto">
+            <div class="bg-white w-full rounded-t-3xl p-6 shadow-2xl transform transition-transform duration-300 translate-y-full max-h-[85vh] flex flex-col" id="cart-content">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="font-bold text-xl text-slate-800">Merchant Procurement Cart</h3>
+                        <p class="text-xs text-slate-400">Checkout from individual active suppliers</p>
+                    </div>
+                    <button onclick="closeCartModal()" class="w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 font-bold hover:bg-slate-200">X</button>
+                </div>
+                
+                <!-- Partitioned Items List -->
+                <div id="cart-items-list" class="flex-1 overflow-y-auto space-y-6 mb-6 pr-1">
+                    <!-- Grouped elements rendered via JS -->
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-5 mb-6 flex justify-between items-center">
+                    <div>
+                        <span class="text-xs text-slate-400 block">Grand Total Consolidated</span>
+                        <span class="text-[10px] text-emerald-400 font-bold">Egyptian Pounds Sum</span>
+                    </div>
+                    <div class="flex items-end gap-1">
+                        <span id="cart-grand-total" class="text-2xl font-extrabold text-emerald-400">0</span>
+                        <span class="text-xs font-bold text-emerald-400 mb-1">EGP</span>
+                    </div>
+                </div>
+
+                <button onclick="exportConsolidatedEstimate()" class="w-full py-4 rounded-xl bg-slate-900 text-white hover:bg-slate-800 font-bold text-xs flex items-center justify-center gap-2 shadow-lg active:scale-95 transition">
+                    Export Consolidated Procurement Bill (PDF)
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Import data.js first -->
+    <script src="data.js"></script>
+    <script>
+        // ZERO LOCKOUTS: Auto-session fallback
+        let userData = JSON.parse(localStorage.getItem('bm_user'));
+        if (!userData) {
+            userData = { name: "Ahmed Hassan", phone: "+201012345678", isPremium: false };
+            localStorage.setItem('bm_user', JSON.stringify(userData));
+        }
+
+        // --- Setup Header UI ---
+        document.getElementById('user-greeting').textContent = 'Hi, ' + userData.name.split(' ')[0];
+        const statusText = document.getElementById('user-status-text');
+        if (userData.isPremium) {
+            statusText.className = "text-[9px] font-bold text-amber-600 uppercase tracking-wider";
+            statusText.textContent = "Premium Plan Active";
+        } else {
+            statusText.className = "text-[9px] font-bold text-slate-400 uppercase tracking-wider";
+            statusText.textContent = "Free Plan";
+        }
+
+        // State Manager (E-commerce Focus)
+        let state = {
+            searchTerm: '',
+            currentCalcItem: null,
+            currentCalcVendorPrice: 0,
+            currentCalcVendorId: null,
+            currentCalcVendorName: '',
+            currentCalcItemLocation: '',
+            selectedRateValue: 0,
+            cart: JSON.parse(localStorage.getItem('bm_cart_vendors')) || [] // EXCLUSIVELY LOADS THE VENDOR CART
+        };
+
+        const formatMoney = (amount) => new Intl.NumberFormat('en-EG').format(amount);
+
+        // --- Core Render Engine ---
+        function renderVendors() {
+            const container = document.getElementById('vendors-container');
+            container.innerHTML = ''; // Reset
+
+            const filteredVendors = vendors.filter(vendor => {
+                const matchesProfile = vendor.name.toLowerCase().includes(state.searchTerm.toLowerCase()) || 
+                                       vendor.address.toLowerCase().includes(state.searchTerm.toLowerCase());
+                
+                const carryingListings = vendorListings.filter(l => l.vendorId === vendor.id);
+                const carriesMatchedProduct = carryingListings.some(listing => {
+                    const material = materials.find(m => m.id === listing.materialId);
+                    return material && material.name.toLowerCase().includes(state.searchTerm.toLowerCase());
+                });
+
+                return matchesProfile || carriesMatchedProduct;
+            });
+
+            if (filteredVendors.length === 0) {
+                container.innerHTML = `<div class="text-center p-8 text-slate-400 font-medium">No verified sellers match your search.</div>`;
+                return;
+            }
+
+            filteredVendors.forEach(vendor => {
+                const activeListings = vendorListings.filter(l => l.vendorId === vendor.id);
+
+                let cardHtml = `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm transition-all">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <span class="text-[9px] font-bold tracking-wider uppercase bg-indigo-50 text-primary px-2 py-0.5 rounded-full border border-indigo-100 mb-1 inline-block">Verified Supplier</span>
+                                <h2 class="font-bold text-base text-slate-900 leading-tight">${vendor.name}</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">${vendor.address}</p>
+                            </div>
+                            <div class="flex items-center gap-1 text-amber-500 font-bold text-xs bg-amber-50 px-2 py-1 rounded">
+                                <span>★ ${vendor.rating}</span>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Clickable Stock Price Rows with Warehouse Locations -->
+                        <div class="space-y-1.5 border-t border-slate-100 pt-3 mb-4">
+                            <span class="text-[8px] font-bold text-slate-400 block mb-1.5 uppercase tracking-wide">Select item below to add to cart</span>
+                `;
+
+                activeListings.forEach(list => {
+                    const material = materials.find(m => m.id === list.materialId);
+                    if (!material) return;
+
+                    const isLocked = material.isPremium && !userData.isPremium;
+
+                    cardHtml += `
+                        <div onclick="${isLocked ? "window.location.href='profile.html'" : `openCalculator(${material.id}, ${list.price}, ${vendor.id}, '${vendor.name}', '${list.location}')`}" 
+                             class="cursor-pointer hover:bg-slate-50 active:bg-slate-100 p-2.5 rounded-xl flex justify-between items-center text-xs transition border border-transparent hover:border-slate-150">
+                            <div>
+                                <span class="font-semibold text-slate-700 flex items-center gap-1.5 leading-tight">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                                    ${material.name}
+                                </span>
+                                <span class="text-[9px] text-slate-400 font-medium block mt-1 flex items-center gap-1">
+                                    📍 Disp: ${list.location} (${list.stock})
+                                </span>
+                            </div>
+                            ${isLocked 
+                                ? `<span class="text-amber-600 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-100/40 text-[9px]">Locked</span>`
+                                : `<span class="text-secondary font-extrabold flex items-center gap-1">${formatMoney(list.price)} EGP <svg class="w-3 h-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></span>`
+                            }
+                        </div>
+                    `;
+                });
+
+                cardHtml += `
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex gap-2">
+                            <button onclick="contactVendorDirect('${vendor.name}', '${vendor.phone}')" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex justify-center items-center gap-1 active:scale-95 transition">
+                                Contact on WhatsApp
+                            </button>
+                            <a href="tel:${vendor.phone}" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 active:scale-95 transition flex items-center justify-center">
+                                Call
+                            </a>
+                        </div>
+                    </div>
+                `;
+
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        function handleSearch() {
+            state.searchTerm = document.getElementById('vendor-search').value;
+            renderVendors();
+        }
+
+        function contactVendorDirect(vendorName, phone) {
+            alert(`Opening WhatsApp connection to ${vendorName} (${phone}):\n\n"Hello, I found your verified stock listing on BuildMarket. I would like to request an official quotation."`);
+        }
+
+        // --- Dynamic Custom Price Estimator (Optimized for specific vendor rate - NO OVERRIDES) ---
+        function openCalculator(itemId, vendorPrice, vendorId, vendorName, itemLocation) {
+            const item = materials.find(m => m.id === itemId);
+            if(!item) return;
+
+            state.currentCalcItem = item;
+            state.currentCalcVendorPrice = vendorPrice;
+            state.currentCalcVendorId = vendorId;
+            state.currentCalcVendorName = vendorName;
+            state.currentCalcItemLocation = itemLocation;
+
+            document.getElementById('calc-item-name').innerText = item.name;
+            document.getElementById('calc-unit').innerText = item.unit;
+            document.getElementById('calc-unit-label').innerText = item.unit;
+            document.getElementById('calc-avg-rate').innerText = formatMoney(vendorPrice);
+            document.getElementById('calc-item-logistics').innerText = `📍 Dispatching from: ${itemLocation}`;
+            
+            document.getElementById('calc-qty').value = '';
+            document.getElementById('calc-result').innerText = '0';
+
+            state.selectedRateValue = vendorPrice;
+
+            const modal = document.getElementById('calc-modal');
+            const content = document.getElementById('calc-content');
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => content.classList.remove('translate-y-full'), 10);
+        }
+
+        function closeCalculator() {
+            const content = document.getElementById('calc-content');
+            content.classList.add('translate-y-full');
+            setTimeout(() => {
+                document.getElementById('calc-modal').classList.add('hidden');
+                document.getElementById('calc-modal').classList.remove('flex');
+                state.currentCalcItem = null;
+            }, 300);
+        }
+
+        function calculateTotal() {
+            if(!state.currentCalcItem) return;
+            const qty = parseFloat(document.getElementById('calc-qty').value);
+
+            if (!isNaN(qty) && qty > 0) {
+                const total = qty * state.selectedRateValue;
+                document.getElementById('calc-result').innerText = formatMoney(total);
+            } else {
+                document.getElementById('calc-result').innerText = '0';
+            }
+        }
+
+        function addItemToEstimate() {
+            const qty = parseFloat(document.getElementById('calc-qty').value);
+            if (isNaN(qty) || qty <= 0) {
+                alert("Please enter a valid quantity.");
+                return;
+            }
+
+            const item = state.currentCalcItem;
+            const total = qty * state.selectedRateValue;
+
+            // Check if exact same item under same vendor exists, update qty
+            const existingIdx = state.cart.findIndex(i => i.id === item.id && i.vendorId === state.currentCalcVendorId);
+            
+            if (existingIdx > -1) {
+                state.cart[existingIdx].qty += qty;
+                state.cart[existingIdx].total += total;
+            } else {
+                state.cart.push({
+                    id: item.id,
+                    name: item.name,
+                    price: state.selectedRateValue,
+                    qty: qty,
+                    total: total,
+                    unit: item.unit,
+                    vendorId: state.currentCalcVendorId,
+                    vendorName: state.currentCalcVendorName,
+                    location: state.currentCalcItemLocation
+                });
+            }
+
+            // Sync cart state to VENDOR cart memory
+            localStorage.setItem('bm_cart_vendors', JSON.stringify(state.cart));
+
+            updateCartBadge();
+            closeCalculator();
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cart-counter-badge');
+            if (state.cart.length > 0) {
+                badge.classList.remove('hidden');
+                badge.innerText = state.cart.length;
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // --- 6. Partitioned Cart Details (Grouped by Vendor) ---
+        function openCartModal() {
+            const modal = document.getElementById('cart-modal');
+            const content = document.getElementById('cart-content');
+            renderCartList();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => content.classList.remove('translate-y-full'), 10);
+        }
+
+        function closeCartModal() {
+            const cartContent = document.getElementById('cart-content');
+            cartContent.classList.add('translate-y-full');
+            setTimeout(() => {
+                document.getElementById('cart-modal').classList.add('hidden');
+                document.getElementById('cart-modal').classList.remove('flex');
+            }, 300);
+        }
+
+        function renderCartList() {
+            const container = document.getElementById('cart-items-list');
+            container.innerHTML = '';
+            
+            if (state.cart.length === 0) {
+                container.innerHTML = `<div class="text-center p-8 text-slate-400 font-medium">Your purchase cart is empty.</div>`;
+                document.getElementById('cart-grand-total').innerText = '0';
+                return;
+            }
+
+            // Partition items by Vendor ID
+            const partitions = {};
+            state.cart.forEach(item => {
+                const vId = item.vendorId || 'unassigned';
+                const vName = item.vendorName || 'General Benchmark Estimations';
+                
+                if (!partitions[vId]) {
+                    partitions[vId] = { name: vName, items: [], total: 0 };
+                }
+                partitions[vId].items.push(item);
+                partitions[vId].total += item.total;
+            });
+
+            let grandTotal = 0;
+
+            // Render each vendor block
+            Object.keys(partitions).forEach(vId => {
+                const group = partitions[vId];
+                grandTotal += group.total;
+
+                let groupHtml = `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3 relative">
+                        <div class="flex justify-between items-center border-b border-slate-200/60 pb-2">
+                            <div>
+                                <h4 class="font-extrabold text-xs text-indigo-600 uppercase tracking-wide">${group.name}</h4>
+                                <span class="text-[9px] text-slate-400 block mt-0.5">Supplier Procurement Group</span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-900">${formatMoney(group.total)} EGP</span>
+                        </div>
+                        <div class="space-y-3">
+                `;
+
+                group.items.forEach(item => {
+                    const globalIndex = state.cart.findIndex(i => i.id === item.id && i.vendorId === item.vendorId);
+
+                    groupHtml += `
+                        <div class="flex justify-between items-center text-xs">
+                            <div>
+                                <p class="font-bold text-slate-800">${item.name}</p>
+                                <p class="text-[9px] text-slate-400 mt-0.5">📍 Disp: ${item.location}</p>
+                                <p class="text-[9px] text-slate-500 mt-0.5">${item.qty} ${item.unit} x ${formatMoney(item.price)} EGP</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="font-extrabold text-slate-700">${formatMoney(item.total)} EGP</span>
+                                <button onclick="removeItemFromCart(${globalIndex})" class="w-6 h-6 rounded-full bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-100 transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                groupHtml += `</div>`;
+
+                // Add WhatsApp order button ONLY for assigned vendors containing *only* their specific items
+                if (vId !== 'unassigned') {
+                    groupHtml += `
+                        <button onclick="exportVendorWhatsApp('${vId}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/10 active:scale-95 transition mt-2">
+                            Send Order to ${group.name} on WhatsApp
+                        </button>
+                    `;
+                }
+
+                groupHtml += `</div>`;
+                container.innerHTML += groupHtml;
+            });
+
+            document.getElementById('cart-grand-total').innerText = formatMoney(grandTotal);
+        }
+
+        function removeItemFromCart(globalIndex) {
+            state.cart.splice(globalIndex, 1);
+            localStorage.setItem('bm_cart_vendors', JSON.stringify(state.cart));
+            renderCartList();
+            updateCartBadge();
+            if (state.cart.length === 0) {
+                closeCartModal();
+            }
+        }
+
+        // TARGETED WHATSAPP EXPORT FOR SPECIFIC VENDOR
+        function exportVendorWhatsApp(vId) {
+            const vendor = vendors.find(v => v.id == vId);
+            if (!vendor) return;
+
+            // Gather only items belonging to this specific vendor
+            const groupItems = state.cart.filter(item => item.vendorId == vId);
+            let total = 0;
+
+            let orderText = `Hi ${vendor.name},\n\nI compiled this order list on BuildMarket and would like to request a delivery quotation:\n\n`;
+            groupItems.forEach(item => {
+                total += item.total;
+                orderText += `- ${item.name}:\n  Qty: ${item.qty} ${item.unit} x ${formatMoney(item.price)} EGP\n  Dispatch warehouse: ${item.location}\n\n`;
+            });
+            orderText += `-----------------------------\n`;
+            orderText += `SUBTOTAL ESTIMATE: ${formatMoney(total)} EGP\n\n`;
+            orderText += `Please confirm availability and transport logistics freight. Thank you.`;
+
+            alert(`Redirecting to WhatsApp for ${vendor.name} (${vendor.phone}):\n\n${orderText}`);
+        }
+
+        // EXPORTS FULL BILL AS CONSOLIDATED PDF REPORT
+        function exportConsolidatedEstimate() {
+            let report = "========= BUILDMARKET CONSOLIDATED PROCUREMENT BILL =========\n\n";
+            let total = 0;
+            
+            // Partition items to print cleanly in report
+            const partitions = {};
+            state.cart.forEach(item => {
+                const vName = item.vendorName || 'General Estimations';
+                if (!partitions[vName]) partitions[vName] = [];
+                partitions[vName].push(item);
+                total += item.total;
+            });
+
+            Object.keys(partitions).forEach(vName => {
+                report += `[SUPPLIER: ${vName}]\n`;
+                partitions[vName].forEach(item => {
+                    report += `  - ${item.name} (${item.qty} ${item.unit} x ${formatMoney(item.price)} EGP) -> Dispatch: ${item.location}\n`;
+                });
+                report += `  Subtotal: ${formatMoney(partitions[vName].reduce((acc, i) => acc + i.total, 0))} EGP\n\n`;
+            });
+
+            report += `=============================================================\n`;
+            report += `CONSOLIDATED GRAND TOTAL: ${formatMoney(total)} EGP\n`;
+            
+            alert(`Generating PDF Report... \n\nClick OK to copy report output to clipboard:\n\n${report}`);
+            navigator.clipboard.writeText(report);
+        }
+
+        // Init page on window load
+        window.onload = () => {
+            renderVendors();
+            updateCartBadge();
+        };
+    </script>
+</body>
+</html>

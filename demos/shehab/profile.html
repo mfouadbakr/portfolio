@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BuildMarket - User Profile</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#059669',
+                        premium: '#d97706',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { display: none; }
+        body { -ms-overflow-style: none; scrollbar-width: none; background-color: #e5e7eb; }
+        .app-container { max-width: 420px; margin: 0 auto; background-color: #f8fafc; min-height: 100vh; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-primary selection:text-white">
+
+    <div class="app-container flex flex-col pb-20">
+        
+        <!-- UNIFIED HEADER (No Cart Icon, as requested) -->
+        <header class="bg-white px-4 py-3 shadow-sm sticky top-0 z-40 flex justify-between items-center border-b border-slate-100">
+            <!-- Profile Link (Left) -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='profile.html'">
+                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-md shadow-indigo-600/20">B</div>
+                <div>
+                    <h1 class="font-bold text-sm tracking-tight text-slate-900" id="user-greeting">Loading...</h1>
+                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wider" id="user-status-text">Free Plan</div>
+                </div>
+            </div>
+            <!-- Empty Right-side for design symmetry across all pages -->
+            <div class="w-10 h-10"></div>
+        </header>
+
+        <!-- Profile Settings View -->
+        <main class="flex-1 p-4 space-y-6 overflow-y-auto">
+
+            <!-- User Info Card -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="w-14 h-14 rounded-full bg-indigo-50 text-primary flex items-center justify-center font-bold text-xl border-2 border-indigo-100">
+                    <span id="profile-avatar">AH</span>
+                </div>
+                <div>
+                    <h2 class="font-extrabold text-slate-900 text-lg leading-tight" id="profile-name">Ahmed Hassan</h2>
+                    <p class="text-xs text-slate-400 mt-1" id="profile-phone">+20 102 345 6789</p>
+                    <span id="profile-status-badge" class="px-2 py-0.5 text-[9px] font-bold rounded-full border mt-2 inline-block">Free Plan</span>
+                </div>
+            </div>
+
+            <!-- Saved Templates Hub -->
+            <div class="space-y-3">
+                <h3 class="font-bold text-sm text-slate-500 uppercase tracking-wide">My Saved Estimate Templates</h3>
+                <div id="templates-list" class="space-y-3">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+
+            <!-- Activation Code Card -->
+            <div id="activation-card" class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="w-10 h-10 bg-premium/10 text-premium rounded-full flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                </div>
+                <h3 class="font-bold text-base text-slate-800 mb-1">Activate Premium Plan</h3>
+                <p class="text-xs text-slate-400 mb-4 leading-relaxed">Enter your activation code below to instantly unlock all prices and analysis tools.</p>
+                
+                <input type="text" id="activation-code" placeholder="Enter Code (e.g. 1234)" 
+                    class="w-full border-2 border-slate-200 p-3 rounded-xl focus:outline-none focus:border-premium font-bold text-center uppercase tracking-widest text-sm mb-4 transition">
+                
+                <button onclick="activateCode()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-white font-bold text-xs shadow-lg shadow-amber-500/20 active:scale-95 transition">
+                    Activate Premium
+                </button>
+
+                <div class="mt-4 border-t border-slate-100 pt-3 text-center">
+                    <button onclick="simulateWhatsApp()" class="text-xs font-bold text-emerald-600 hover:underline">Get Activation Code via WhatsApp</button>
+                </div>
+            </div>
+
+            <!-- Log Out / Reset Session -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <button onclick="logOut()" class="w-full py-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs active:scale-95 transition">
+                    Log Out / Reset Session
+                </button>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bg-white border-t border-slate-200 fixed bottom-0 w-full max-w-[420px] pb-safe z-40">
+            <div class="flex justify-around items-center p-3">
+                <button onclick="window.location.href='feed.html'" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path></svg>
+                    <span class="text-[10px] font-bold">Index</span>
+                </button>
+                <button onclick="window.location.href='vendors.html'" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                    <span class="text-[10px] font-bold">Vendors</span>
+                </button>
+                <button class="flex flex-col items-center gap-1 text-primary">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    <span class="text-[10px] font-bold">Profile</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Success Screen Overlay -->
+        <div id="success-screen" class="hidden fixed inset-0 bg-white z-50 flex-col items-center justify-center p-6 text-center max-w-[420px] mx-auto">
+            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-6 shadow-lg">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h3 class="text-2xl font-extrabold text-slate-900 mb-2">Premium Activated!</h3>
+            <p class="text-sm text-slate-500 max-w-xs mb-8">All building materials and finishing prices are now unlocked.</p>
+            <button onclick="window.location.href='feed.html'" class="w-full py-4 rounded-xl bg-primary text-white font-bold text-sm shadow-lg shadow-primary/30 active:scale-95 transition">
+                Return to Index
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Import data.js first -->
+    <script src="data.js"></script>
+    <script>
+        // ZERO LOCKOUTS: Auto-session fallback
+        let userData = JSON.parse(localStorage.getItem('bm_user'));
+        if (!userData) {
+            userData = { name: "Ahmed Hassan", phone: "+201012345678", isPremium: false };
+            localStorage.setItem('bm_user', JSON.stringify(userData));
+        }
+
+        // --- Setup Header UI ---
+        document.getElementById('user-greeting').textContent = 'Hi, ' + userData.name.split(' ')[0];
+        const statusText = document.getElementById('user-status-text');
+        if (userData.isPremium) {
+            statusText.className = "text-[9px] font-bold text-amber-600 uppercase tracking-wider";
+            statusText.textContent = "Premium Plan Active";
+        } else {
+            statusText.className = "text-[9px] font-bold text-slate-400 uppercase tracking-wider";
+            statusText.textContent = "Free Plan";
+        }
+
+        // Render Profile Card details
+        document.getElementById('profile-name').innerText = userData.name;
+        document.getElementById('profile-phone').innerText = userData.phone;
+        
+        // Avatar Initials Helper
+        const initials = userData.name.split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
+        document.getElementById('profile-avatar').innerText = initials;
+
+        // Render Status Badge & Activation Card
+        const badge = document.getElementById('profile-status-badge');
+        const actCard = document.getElementById('activation-card');
+
+        if (userData.isPremium) {
+            badge.className = "px-2 py-0.5 text-[9px] font-bold rounded-full bg-amber-100 text-amber-700 border border-amber-200 mt-2 inline-block shadow-sm";
+            badge.textContent = "Premium Account Active";
+            actCard.classList.add('hidden'); // Hide code box if premium
+        } else {
+            badge.className = "px-2 py-0.5 text-[9px] font-bold rounded-full bg-slate-100 text-slate-500 border border-slate-200 mt-2 inline-block";
+            badge.textContent = "Free Plan";
+        }
+
+        // ---------------------------------------------------------
+        // TEMPLATE ENGINE MANAGEMENT
+        // ---------------------------------------------------------
+        
+        // Mock fallback templates if user has none, to showcase feature
+        const defaultTemplates = [
+            {
+                id: 901,
+                name: "Standard Villa Foundation Block",
+                items: [
+                    { id: 101, name: "Ezz Steel (12-16mm)", price: 41500, qty: 10, total: 415000, unit: "Ton", rateType: "AVG" },
+                    { id: 201, name: "Suez Cement (Armed)", price: 2150, qty: 50, total: 107500, unit: "Ton", rateType: "AVG" }
+                ]
+            }
+        ];
+
+        function renderTemplates() {
+            const container = document.getElementById('templates-list');
+            container.innerHTML = '';
+
+            let savedTemplates = JSON.parse(localStorage.getItem('bm_templates')) || [];
+
+            // If empty, pre-populate with default template so demo is never empty
+            if (savedTemplates.length === 0) {
+                savedTemplates = defaultTemplates;
+                localStorage.setItem('bm_templates', JSON.stringify(defaultTemplates));
+            }
+
+            savedTemplates.forEach(temp => {
+                let tempTotal = temp.items.reduce((acc, i) => acc + i.total, 0);
+
+                container.innerHTML += `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-900 leading-tight">${temp.name}</h4>
+                                <span class="text-[9px] text-slate-400 font-bold block mt-1 uppercase tracking-wider">${temp.items.length} materials • Total EGP ${formatMoney(tempTotal)}</span>
+                            </div>
+                            <!-- Share button -->
+                            <button onclick="shareTemplate('${temp.name}', ${temp.id})" class="w-8 h-8 rounded-full bg-indigo-50 text-primary flex items-center justify-center active:scale-95 transition border border-indigo-100 shadow-sm" title="Share Template">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 10.742l4.636-2.318m0 0a3 3 0 102.267-2.267M13.32 8.424a3 3 0 11-2.267 2.267M12 15.75H12"></path></svg>
+                            </button>
+                        </div>
+
+                        <div class="flex gap-2 pt-2 border-t border-slate-100">
+                            <button onclick="loadTemplate(${temp.id})" class="flex-1 py-2 rounded-lg bg-indigo-600 text-white font-bold text-xs active:scale-95 transition">
+                                Load Template to Estimation Cart
+                            </button>
+                            <button onclick="deleteTemplate(${temp.id})" class="px-3 py-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-bold text-xs active:scale-95 transition">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function loadTemplate(tempId) {
+            let savedTemplates = JSON.parse(localStorage.getItem('bm_templates')) || [];
+            const target = savedTemplates.find(t => t.id === tempId);
+            
+            if (target) {
+                // OVERWRITES THE ISOLATED ESTIMATION CART (bm_cart_feed)
+                localStorage.setItem('bm_cart_feed', JSON.stringify(target.items));
+                alert(`Template "${target.name}" loaded successfully into active Estimation Cart! Click "Index" in the navigation to view it.`);
+            }
+        }
+
+        function shareTemplate(name, id) {
+            const shareableLink = `https://buildmarket.eg/template/share?id=${id}`;
+            navigator.clipboard.writeText(shareableLink);
+            alert(`Link Copied!\n\nYou can now paste and send this shareable template link of "${name}" to other users:\n\n${shareableLink}`);
+        }
+
+        function deleteTemplate(tempId) {
+            let savedTemplates = JSON.parse(localStorage.getItem('bm_templates')) || [];
+            const filtered = savedTemplates.filter(t => t.id !== tempId);
+            localStorage.setItem('bm_templates', JSON.stringify(filtered));
+            renderTemplates();
+        }
+
+        // Activation Function
+        function activateCode() {
+            const code = document.getElementById('activation-code').value.trim();
+            if (!code) {
+                alert("Please enter any code first!");
+                return;
+            }
+
+            userData.isPremium = true;
+            localStorage.setItem('bm_user', JSON.stringify(userData));
+
+            document.getElementById('success-screen').classList.remove('hidden');
+            document.getElementById('success-screen').classList.add('flex');
+        }
+
+        function simulateWhatsApp() {
+            alert('Opening WhatsApp to request subscription activation...');
+        }
+
+        function logOut() {
+            localStorage.removeItem('bm_user');
+            localStorage.removeItem('bm_cart_feed');
+            localStorage.removeItem('bm_cart_vendors');
+            localStorage.removeItem('bm_templates');
+            localStorage.removeItem('bm_tutorial_seen');
+            window.location.href = 'index.html';
+        }
+
+        window.onload = () => {
+            renderTemplates();
+        };
+    </script>
+</body>
+</html>
