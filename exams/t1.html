@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Examination — Units 1 & 2 | Programming and AI</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a3357;
+      --primary-light: #e9f0f8;
+      --accent: #ffcc00;
+      --accent-hover: #e6b800;
+      --success: #198754;
+      --success-light: #e8f5e9;
+      --danger: #dc3545;
+      --danger-light: #ffebee;
+      --text: #212529;
+      --text-muted: #6c757d;
+      --bg: #f0f4f8;
+      --card-bg: #ffffff;
+      --border: #d0dbe5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      color: var(--text);
+      background-color: var(--bg);
+      margin: 0;
+      padding: 0;
+      padding-bottom: 90px; /* Space for sticky mobile bar */
+    }
+
+    /* Container */
+    .app-container {
+      max-width: 920px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    /* Card Box */
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      box-shadow: 0 3px 12px rgba(15, 76, 129, 0.08);
+      border: 1px solid var(--border);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    /* Header */
+    .exam-header {
+      text-align: center;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .badge-secondary-edu {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .exam-header h1 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .exam-header h2 {
+      margin: 6px 0 0 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Student Info Form */
+    .student-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    @media (max-width: 600px) {
+      .student-info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .form-group input {
+      padding: 10px 14px;
+      font-size: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.15);
+    }
+
+    /* Sticky Navigation & Live Progress Bar */
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #dcdcdc;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.1);
+      padding: 12px 20px;
+      z-index: 1000;
+    }
+
+    .sticky-content {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .progress-info {
+      flex: 1;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: #e4e9ee;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-print {
+      background: var(--accent);
+      color: #111;
+      padding: 12px 24px;
+      font-size: 15px;
+    }
+
+    .btn-print:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-retake {
+      background: #6c757d;
+      color: #fff;
+    }
+
+    /* Headings */
+    .unit-heading {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      margin: 28px 0 16px 0;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .lesson-heading {
+      background: var(--primary-light);
+      border-left: 5px solid var(--primary);
+      color: var(--primary);
+      padding: 8px 14px;
+      margin: 20px 0 12px 0;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .type-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #444;
+      margin: 16px 0 8px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px dashed #c0cdd8;
+      padding-bottom: 4px;
+    }
+
+    /* Question Cards */
+    .q-card {
+      background: #fafcff;
+      border: 1px solid #e1eaf2;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .q-card:hover {
+      border-color: #b9d2eb;
+    }
+
+    .q-card.answered {
+      border-left: 4px solid var(--primary);
+    }
+
+    .q-card.review-correct {
+      border-left: 5px solid var(--success) !important;
+      background: #f7fcf9;
+    }
+
+    .q-card.review-incorrect {
+      border-left: 5px solid var(--danger) !important;
+      background: #fffafa;
+    }
+
+    .q-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    /* Options UI */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #ffffff;
+      border: 1.5px solid #dce4ec;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .option-label:hover {
+      background: #f0f7ff;
+      border-color: #8bbce6;
+    }
+
+    .option-label input[type="radio"] {
+      margin: 0;
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .option-label.selected {
+      background: #ebf4fc;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* True/False Buttons */
+    .tf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .tf-table th, .tf-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+
+    .tf-table th {
+      background: #f4f8fb;
+      color: var(--primary);
+      text-align: left;
+    }
+
+    .tf-cell {
+      text-align: center;
+      width: 150px;
+    }
+
+    .tf-choice-group {
+      display: inline-flex;
+      gap: 8px;
+    }
+
+    .tf-btn {
+      padding: 6px 12px;
+      border: 1.5px solid #c9d8e5;
+      border-radius: 5px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+
+    .tf-btn.selected-true {
+      background: #d4edda;
+      border-color: #28a745;
+      color: #155724;
+    }
+
+    .tf-btn.selected-false {
+      background: #f8d7da;
+      border-color: #dc3545;
+      color: #721c24;
+    }
+
+    /* Matching & Dropdown Selects */
+    .match-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .match-table th, .match-table td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+
+    .match-table th {
+      background: #f4f8fb;
+      color: var(--primary);
+    }
+
+    .custom-select {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 13px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border);
+      background-color: #fff;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .custom-select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Fill In The Blanks */
+    .keyword-pill-bank {
+      background: #fff8e6;
+      border: 1px dashed #d4a017;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #7c5a00;
+      font-weight: 600;
+    }
+
+    .passage-text {
+      font-size: 13.5px;
+      line-height: 1.8;
+      background: #fff;
+      padding: 14px;
+      border-radius: 6px;
+      border: 1px solid #dce4ec;
+    }
+
+    .inline-select {
+      display: inline-block;
+      margin: 0 4px;
+      padding: 4px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid #0f4c81;
+      border-radius: 4px;
+      background: #fbfdff;
+      color: #0f4c81;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Feedback & Solution Badges */
+    .answer-feedback {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .answer-feedback.show {
+      display: block;
+    }
+
+    .feedback-correct {
+      background: var(--success-light);
+      color: #0f5132;
+      border: 1px solid #badbcc;
+    }
+
+    .feedback-incorrect {
+      background: var(--danger-light);
+      color: #842029;
+      border: 1px solid #f5c2c7;
+    }
+
+    /* Results Dashboard */
+    #results-section {
+      display: none;
+    }
+
+    .result-banner {
+      background: linear-gradient(135deg, #0f4c81, #1e70b8);
+      color: #ffffff;
+      padding: 24px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(15, 76, 129, 0.2);
+    }
+
+    .result-banner h2 {
+      margin: 0;
+      font-size: 26px;
+    }
+
+    .score-circle {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--primary);
+      margin: 16px 0;
+      font-size: 32px;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .score-circle span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .summary-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .summary-card h4 {
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .summary-card p {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* PRINT STYLES */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding-bottom: 0 !important;
+        font-size: 11px !important;
+        color: #000 !important;
+      }
+
+      .sticky-bar, .btn, .no-print {
+        display: none !important;
+      }
+
+      .app-container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin-bottom: 12px !important;
+      }
+
+      .result-banner {
+        background: #0f4c81 !important;
+        color: #fff !important;
+        padding: 12px !important;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .score-circle {
+        border: 2px solid #0f4c81;
+        width: 80px;
+        height: 80px;
+        font-size: 22px;
+      }
+
+      .q-card {
+        page-break-inside: avoid !important;
+        border: 1px solid #ccc !important;
+        margin-bottom: 8px !important;
+        padding: 8px 10px !important;
+      }
+
+      .q-card.review-correct {
+        border-left: 5px solid #198754 !important;
+      }
+
+      .q-card.review-incorrect {
+        border-left: 5px solid #dc3545 !important;
+      }
+
+      .unit-heading {
+        background: #0f4c81 !important;
+        color: #fff !important;
+        page-break-after: avoid;
+        padding: 6px 10px;
+      }
+
+      .lesson-heading {
+        background: #e9f0f8 !important;
+        color: #0f4c81 !important;
+        page-break-after: avoid;
+        padding: 5px 8px;
+      }
+
+      .answer-feedback {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- STUDENT REGISTRATION & INTRO -->
+    <div class="card exam-header">
+      <span class="badge-secondary-edu">Ministry of Education &amp; Technical Education • Arab Republic of Egypt</span>
+      <h1>Programming and Artificial Intelligence</h1>
+      <h2>Trial Examination — Units 1 &amp; 2 (Part One: Grade 11)</h2>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Advised by International Baccalaureate® • Joint Egyptian-Japanese Curriculum Initiative</p>
+
+      <div class="student-info-grid no-print">
+        <div class="form-group">
+          <label for="studentName">Student Full Name: *</label>
+          <input type="text" id="studentName" placeholder="Enter your full name" required>
+        </div>
+        <div class="form-group">
+          <label for="studentEmail">Student Email Address: * (Required for Result)</label>
+          <input type="email" id="studentEmail" placeholder="student@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="studentClass">Class / Grade Section:</label>
+          <input type="text" id="studentClass" value="2nd Year Secondary (Grade 11)">
+        </div>
+        <div class="form-group">
+          <label for="studentID">Seat No. / Student ID:</label>
+          <input type="text" id="studentID" placeholder="Optional">
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS REPORT (HIDDEN INITIALLY) -->
+    <div id="results-section">
+      <div class="result-banner">
+        <h2>Official Examination Result Sheet</h2>
+        <p id="res-student-header" style="font-size: 14px; margin: 6px 0;"></p>
+        
+        <div class="score-circle">
+          <span id="res-score-pct">0%</span>
+          <span id="res-score-raw">0/100</span>
+        </div>
+        <h3 id="res-grade-title" style="margin: 0; text-transform: uppercase;"></h3>
+
+        <div style="margin-top: 16px;">
+          <button class="btn btn-print" onclick="window.print()">
+            🖨️ Print Result Sheet as PDF (A4)
+          </button>
+          <button class="btn btn-retake no-print" onclick="location.reload()" style="margin-left: 8px;">
+            🔄 Retake Exam
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <h4>Unit 1 Score</h4>
+          <p id="res-unit1-score">0 / 55</p>
+        </div>
+        <div class="summary-card">
+          <h4>Unit 2 Score</h4>
+          <p id="res-unit2-score">0 / 45</p>
+        </div>
+        <div class="summary-card">
+          <h4>Total Items</h4>
+          <p>100 Questions</p>
+        </div>
+        <div class="summary-card">
+          <h4>Status</h4>
+          <p id="res-status-text">COMPLETED</p>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin: 20px 0;">
+        <h3 style="color: var(--primary);">Review Questions and Model Answers Below</h3>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         EXAM BODY: FORM QUESTIONS
+         ========================================================================= -->
+    <form id="examForm" onsubmit="return false;">
+
+      <!-- ==============================
+           UNIT 1
+           ============================== -->
+      <div class="unit-heading">UNIT 1: INFORMATION TECHNOLOGY AND SOCIETY</div>
+
+      <!-- LESSON 1-1 -->
+      <div class="lesson-heading">Lesson 1-1: Development of Information Technology and Social Transformation</div>
+
+      <div class="type-label">1. Multiple Choice Questions (MCQ)</div>
+      
+      <div class="q-card" id="card-u1-l1-mcq1">
+        <div class="q-title">1. Which option represents the main technology or event associated with the 1970s and 1980s?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l1_mcq1" value="A"> A. The emergence of smartphones</label>
+          <label class="option-label"><input type="radio" name="u1_l1_mcq1" value="B"> B. The spread of personal computers (PCs)</label>
+          <label class="option-label"><input type="radio" name="u1_l1_mcq1" value="C"> C. The spread of cloud computing</label>
+          <label class="option-label"><input type="radio" name="u1_l1_mcq1" value="D"> D. Commercial availability of the Internet and the Web</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l1-mcq1"></div>
+      </div>
+
+      <div class="q-card" id="card-u1-l1-mcq2">
+        <div class="q-title">2. What empirical observation describes the historical trend in which the number of transistors on integrated circuits increases to roughly double every two years?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l1_mcq2" value="A"> A. Cloud computing</label>
+          <label class="option-label"><input type="radio" name="u1_l1_mcq2" value="B"> B. Moore's Law</label>
+          <label class="option-label"><input type="radio" name="u1_l1_mcq2" value="C"> C. Edge computing</label>
+          <label class="option-label"><input type="radio" name="u1_l1_mcq2" value="D"> D. Quantum superposition</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l1-mcq2"></div>
+      </div>
+
+      <div class="q-card" id="card-u1-l1-mcq3">
+        <div class="q-title">3. Which technology processes data instantly on the device itself rather than sending it to the cloud, in order to avoid decision delay?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l1_mcq3" value="A"> A. Cloud computing</label>
+          <label class="option-label"><input type="radio" name="u1_l1_mcq3" value="B"> B. Quantum computing</label>
+          <label class="option-label"><input type="radio" name="u1_l1_mcq3" value="C"> C. Edge computing</label>
+          <label class="option-label"><input type="radio" name="u1_l1_mcq3" value="D"> D. Social networking services</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l1-mcq3"></div>
+      </div>
+
+      <div class="type-label">2. True or False Questions (Mark ○ if true or × if false)</div>
+      
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <table class="tf-table">
+          <thead>
+            <tr><th>Statement</th><th class="tf-cell">Judgement</th></tr>
+          </thead>
+          <tbody>
+            <tr id="row-u1-l1-tfa">
+              <td>a. Moore's Law is the empirical observation that "the number of transistors on an integrated circuit doubles approximately every two years."</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l1_tfa">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l1-tfa"></div>
+              </td>
+            </tr>
+            <tr id="row-u1-l1-tfb">
+              <td>b. Moore's Law has been said to be approaching a physical limit in recent years.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l1_tfb">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l1-tfb"></div>
+              </td>
+            </tr>
+            <tr id="row-u1-l1-tfc">
+              <td>c. SNS is highly effective at spreading information rapidly.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l1_tfc">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l1-tfc"></div>
+              </td>
+            </tr>
+            <tr id="row-u1-l1-tfd">
+              <td>d. E-commerce (EC) refers to purchasing goods at physical stores using cash.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l1_tfd">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l1-tfd"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">3. Match</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <p style="font-size: 13px; font-weight: 600; margin: 4px 0 10px 0;">Options: <strong>A. Autonomous driving &nbsp;|&nbsp; B. AR &nbsp;|&nbsp; C. VR</strong></p>
+        <table class="match-table">
+          <thead>
+            <tr><th>Description</th><th style="width: 220px;">Technology</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>a. A technology that overlays digital information on real-world images</td>
+              <td>
+                <select class="custom-select" name="u1_l1_ma">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Autonomous driving</option>
+                  <option value="B">B. AR</option>
+                  <option value="C">C. VR</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l1-ma"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. A technology that uses AI to drive a vehicle without human operation</td>
+              <td>
+                <select class="custom-select" name="u1_l1_mb">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Autonomous driving</option>
+                  <option value="B">B. AR</option>
+                  <option value="C">C. VR</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l1-mb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. A technology that allows users to immerse themselves in a virtual space generated by a computer</td>
+              <td>
+                <select class="custom-select" name="u1_l1_mc">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Autonomous driving</option>
+                  <option value="B">B. AR</option>
+                  <option value="C">C. VR</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l1-mc"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">4. Fill in the Blanks</div>
+      <div class="q-card" id="card-u1-l1-fill">
+        <div class="keyword-pill-bank">Keywords to use: [ the Internet • personal computers (PCs) • smartphones ]</div>
+        <div class="passage-text">
+          Computers were invented in the 1940s and were initially used mainly for military and scientific computation. Later, in the 1970s and 1980s, (a)
+          <select class="inline-select" name="u1_l1_fa">
+            <option value="">-- Choose (a) --</option>
+            <option value="personal computers (PCs)">personal computers (PCs)</option>
+            <option value="the Internet">the Internet</option>
+            <option value="smartphones">smartphones</option>
+          </select>
+          became widespread, allowing individuals to use computers. In the 1990s, (b)
+          <select class="inline-select" name="u1_l1_fb">
+            <option value="">-- Choose (b) --</option>
+            <option value="personal computers (PCs)">personal computers (PCs)</option>
+            <option value="the Internet">the Internet</option>
+            <option value="smartphones">smartphones</option>
+          </select>
+          was commercialized, advancing the globalization of information. In the 2000s, (c)
+          <select class="inline-select" name="u1_l1_fc">
+            <option value="">-- Choose (c) --</option>
+            <option value="personal computers (PCs)">personal computers (PCs)</option>
+            <option value="the Internet">the Internet</option>
+            <option value="smartphones">smartphones</option>
+          </select>
+          emerged, leading to the explosive spread of mobile Internet.
+        </div>
+        <div class="answer-feedback" id="fb-u1-l1-fill"></div>
+      </div>
+
+      <!-- LESSON 1-2 -->
+      <div class="lesson-heading">Lesson 1-2: How AI Works</div>
+
+      <div class="type-label">1. Multiple Choice Questions (MCQ)</div>
+      <div class="q-card" id="card-u1-l2-mcq1">
+        <div class="q-title">1. From the hierarchy of AI technologies, what is Machine Learning?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l2_mcq1" value="A"> A. A branch of AI in which models learn patterns from data</label>
+          <label class="option-label"><input type="radio" name="u1_l2_mcq1" value="B"> B. A method that relies exclusively on disconnected neural networks</label>
+          <label class="option-label"><input type="radio" name="u1_l2_mcq1" value="C"> C. A system that generates images without training data</label>
+          <label class="option-label"><input type="radio" name="u1_l2_mcq1" value="D"> D. A fixed set of rules programmed manually</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l2-mcq1"></div>
+      </div>
+
+      <div class="q-card" id="card-u1-l2-mcq2">
+        <div class="q-title">2. What does "hallucination" mean when Generative AI produces text?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l2_mcq2" value="A"> A. Producing text that sounds plausible and logical but is factually incorrect</label>
+          <label class="option-label"><input type="radio" name="u1_l2_mcq2" value="B"> B. Stopping completely because Internet is lost</label>
+          <label class="option-label"><input type="radio" name="u1_l2_mcq2" value="C"> C. Generating images that are always 100% accurate</label>
+          <label class="option-label"><input type="radio" name="u1_l2_mcq2" value="D"> D. Classifying spam emails with extremely high accuracy</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l2-mcq2"></div>
+      </div>
+
+      <div class="q-card" id="card-u1-l2-mcq3">
+        <div class="q-title">3. What are the layers between the input layer and output layer in an artificial neural network called?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l2_mcq3" value="A"> A. Hidden layers</label>
+          <label class="option-label"><input type="radio" name="u1_l2_mcq3" value="B"> B. Edge layers</label>
+          <label class="option-label"><input type="radio" name="u1_l2_mcq3" value="C"> C. Cloud layers</label>
+          <label class="option-label"><input type="radio" name="u1_l2_mcq3" value="D"> D. Linear layers</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l2-mcq3"></div>
+      </div>
+
+      <div class="type-label">2. True or False Questions</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <table class="tf-table">
+          <thead><tr><th>Statement</th><th class="tf-cell">Judgement</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. Machine learning is one of the technologies that makes AI work.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l2_tfa">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l2-tfa"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. Deep learning is a completely different technology from machine learning.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l2_tfb">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l2-tfb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. Generative AI is a technology that uses deep learning to generate new data.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l2_tfc">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l2-tfc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. AI and machine learning have the same meaning.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l2_tfd">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l2-tfd"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">3. Match</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <p style="font-size: 13px; font-weight: 600; margin: 4px 0 10px 0;">Options: <strong>A. Machine learning &nbsp;|&nbsp; B. Deep learning &nbsp;|&nbsp; C. Generative AI</strong></p>
+        <table class="match-table">
+          <thead><tr><th>Description</th><th style="width: 220px;">Term</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. A technology that learns patterns from data to make predictions and judgments</td>
+              <td>
+                <select class="custom-select" name="u1_l2_ma">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Machine learning</option>
+                  <option value="B">B. Deep learning</option>
+                  <option value="C">C. Generative AI</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l2-ma"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. A technology that uses neural networks to learn complex patterns</td>
+              <td>
+                <select class="custom-select" name="u1_l2_mb">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Machine learning</option>
+                  <option value="B">B. Deep learning</option>
+                  <option value="C">C. Generative AI</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l2-mb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. AI technology that generates new data such as text and images</td>
+              <td>
+                <select class="custom-select" name="u1_l2_mc">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Machine learning</option>
+                  <option value="B">B. Deep learning</option>
+                  <option value="C">C. Generative AI</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l2-mc"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">4. Fill in the Blanks</div>
+      <div class="q-card" id="card-u1-l2-fill">
+        <div class="keyword-pill-bank">Keywords: [ Deep learning • Machine learning • Artificial Intelligence (AI) • Generative AI ]</div>
+        <div class="passage-text">
+          The general term for technologies that reproduce or perform intelligent human behavior on a computer is (a)
+          <select class="inline-select" name="u1_l2_fa">
+            <option value="">-- Select (a) --</option>
+            <option value="Artificial Intelligence (AI)">Artificial Intelligence (AI)</option>
+            <option value="Machine learning">Machine learning</option>
+            <option value="Deep learning">Deep learning</option>
+            <option value="Generative AI">Generative AI</option>
+          </select>.
+          One of the learning technologies that makes (a) work by learning patterns from data is (b)
+          <select class="inline-select" name="u1_l2_fb">
+            <option value="">-- Select (b) --</option>
+            <option value="Artificial Intelligence (AI)">Artificial Intelligence (AI)</option>
+            <option value="Machine learning">Machine learning</option>
+            <option value="Deep learning">Deep learning</option>
+            <option value="Generative AI">Generative AI</option>
+          </select>.
+          Within (b), an advanced technology that uses neural networks is (c)
+          <select class="inline-select" name="u1_l2_fc">
+            <option value="">-- Select (c) --</option>
+            <option value="Artificial Intelligence (AI)">Artificial Intelligence (AI)</option>
+            <option value="Machine learning">Machine learning</option>
+            <option value="Deep learning">Deep learning</option>
+            <option value="Generative AI">Generative AI</option>
+          </select>.
+          Furthermore, the technology that uses (c) to generate new data is (d)
+          <select class="inline-select" name="u1_l2_fd">
+            <option value="">-- Select (d) --</option>
+            <option value="Artificial Intelligence (AI)">Artificial Intelligence (AI)</option>
+            <option value="Machine learning">Machine learning</option>
+            <option value="Deep learning">Deep learning</option>
+            <option value="Generative AI">Generative AI</option>
+          </select>.
+        </div>
+        <div class="answer-feedback" id="fb-u1-l2-fill"></div>
+      </div>
+
+      <!-- LESSON 1-3 -->
+      <div class="lesson-heading">Lesson 1-3: AI in Daily Life and Industry</div>
+
+      <div class="type-label">1. Multiple Choice Questions (MCQ)</div>
+      <div class="q-card" id="card-u1-l3-mcq1">
+        <div class="q-title">1. Which option is a system that predicts preferences from past behavior data and displays recommendations?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l3_mcq1" value="A"> A. Recommendation system</label>
+          <label class="option-label"><input type="radio" name="u1_l3_mcq1" value="B"> B. Voice assistant</label>
+          <label class="option-label"><input type="radio" name="u1_l3_mcq1" value="C"> C. Machine translation</label>
+          <label class="option-label"><input type="radio" name="u1_l3_mcq1" value="D"> D. Face recognition</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l3-mcq1"></div>
+      </div>
+
+      <div class="q-card" id="card-u1-l3-mcq2">
+        <div class="q-title">2. Which industrial sector is associated with the task "optimizing delivery routes"?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l3_mcq2" value="A"> A. Healthcare</label>
+          <label class="option-label"><input type="radio" name="u1_l3_mcq2" value="B"> B. Agriculture</label>
+          <label class="option-label"><input type="radio" name="u1_l3_mcq2" value="C"> C. Manufacturing</label>
+          <label class="option-label"><input type="radio" name="u1_l3_mcq2" value="D"> D. Logistics</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l3-mcq2"></div>
+      </div>
+
+      <div class="q-card" id="card-u1-l3-mcq3">
+        <div class="q-title">3. What is meant by the black-box problem in AI applications?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l3_mcq3" value="A"> A. Generating incorrect information that appears convincing</label>
+          <label class="option-label"><input type="radio" name="u1_l3_mcq3" value="B"> B. Lack of clarity about how AI reached its judgment or decision</label>
+          <label class="option-label"><input type="radio" name="u1_l3_mcq3" value="C"> C. Using copyrighted works as training data</label>
+          <label class="option-label"><input type="radio" name="u1_l3_mcq3" value="D"> D. Insufficient or unrepresentative training data</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l3-mcq3"></div>
+      </div>
+
+      <div class="type-label">2. True or False Questions</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <table class="tf-table">
+          <thead><tr><th>Statement</th><th class="tf-cell">Judgement</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. AI is good at probabilistic reasoning and prediction based on data.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l3_tfa">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l3-tfa"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. AI is good at recognizing images, audio, and text.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l3_tfb">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l3-tfb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. It is fine to leave ethical judgments entirely to AI.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l3_tfc">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l3-tfc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. Bias in training data affects the accuracy of AI judgments.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l3_tfd">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l3-tfd"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">3. Match</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <p style="font-size: 13px; font-weight: 600; margin: 4px 0 10px 0;">Options: <strong>A. Recommendation system | B. Voice assistant | C. Machine translation | D. Face recognition</strong></p>
+        <table class="match-table">
+          <thead><tr><th>Service / Application</th><th style="width: 220px;">Technology</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. YouTube recommends videos that match the user's preferences</td>
+              <td>
+                <select class="custom-select" name="u1_l3_ma">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Recommendation system</option>
+                  <option value="B">B. Voice assistant</option>
+                  <option value="C">C. Machine translation</option>
+                  <option value="D">D. Face recognition</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l3-ma"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. Speaking to a smartphone to check the weather</td>
+              <td>
+                <select class="custom-select" name="u1_l3_mb">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Recommendation system</option>
+                  <option value="B">B. Voice assistant</option>
+                  <option value="C">C. Machine translation</option>
+                  <option value="D">D. Face recognition</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l3-mb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. Translating a foreign-language website into one's native language</td>
+              <td>
+                <select class="custom-select" name="u1_l3_mc">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Recommendation system</option>
+                  <option value="B">B. Voice assistant</option>
+                  <option value="C">C. Machine translation</option>
+                  <option value="D">D. Face recognition</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l3-mc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. A smartphone camera automatically detects a person's face</td>
+              <td>
+                <select class="custom-select" name="u1_l3_md">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Recommendation system</option>
+                  <option value="B">B. Voice assistant</option>
+                  <option value="C">C. Machine translation</option>
+                  <option value="D">D. Face recognition</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l3-md"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">4. Fill in the Blanks</div>
+      <div class="q-card" id="card-u1-l3-fill">
+        <div class="keyword-pill-bank">Keywords: [ machine translation • recommendation • voice assistant ]</div>
+        <div class="passage-text">
+          AI is widely used in our daily lives. For example, recommendations of videos that match one's preferences on a video site come from a (a)
+          <select class="inline-select" name="u1_l3_fa">
+            <option value="">-- Choose (a) --</option>
+            <option value="recommendation">recommendation</option>
+            <option value="voice assistant">voice assistant</option>
+            <option value="machine translation">machine translation</option>
+          </select>
+          system. Also, AI technology is used in (b)
+          <select class="inline-select" name="u1_l3_fb">
+            <option value="">-- Choose (b) --</option>
+            <option value="recommendation">recommendation</option>
+            <option value="voice assistant">voice assistant</option>
+            <option value="machine translation">machine translation</option>
+          </select>,
+          with which one can speak to a smartphone to operate it, and in (c)
+          <select class="inline-select" name="u1_l3_fc">
+            <option value="">-- Choose (c) --</option>
+            <option value="recommendation">recommendation</option>
+            <option value="voice assistant">voice assistant</option>
+            <option value="machine translation">machine translation</option>
+          </select>,
+          which converts foreign-language text into one's native language.
+        </div>
+        <div class="answer-feedback" id="fb-u1-l3-fill"></div>
+      </div>
+
+      <!-- LESSON 1-4 -->
+      <div class="lesson-heading">Lesson 1-4: Ethical Issues with AI</div>
+
+      <div class="type-label">1. Multiple Choice Questions (MCQ)</div>
+      <div class="q-card" id="card-u1-l4-mcq1">
+        <div class="q-title">1. Which is NOT an appropriate or correct cause of algorithmic bias?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l4_mcq1" value="A"> A. Biased training data</label>
+          <label class="option-label"><input type="radio" name="u1_l4_mcq1" value="B"> B. Past discriminatory tendencies reflected in data</label>
+          <label class="option-label"><input type="radio" name="u1_l4_mcq1" value="C"> C. Slow computer processing speed</label>
+          <label class="option-label"><input type="radio" name="u1_l4_mcq1" value="D"> D. Insufficient data about certain attributes</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l4-mcq1"></div>
+      </div>
+
+      <div class="q-card" id="card-u1-l4-mcq2">
+        <div class="q-title">2. Which basic principle of AI ethics requires that no person or group be unjustly discriminated against?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l4_mcq2" value="A"> A. Transparency</label>
+          <label class="option-label"><input type="radio" name="u1_l4_mcq2" value="B"> B. Accountability</label>
+          <label class="option-label"><input type="radio" name="u1_l4_mcq2" value="C"> C. Fairness</label>
+          <label class="option-label"><input type="radio" name="u1_l4_mcq2" value="D"> D. Privacy protection</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l4-mcq2"></div>
+      </div>
+
+      <div class="q-card" id="card-u1-l4-mcq3">
+        <div class="q-title">3. What term describes technology that enables humans to understand the factors and reasons that led AI to make a particular judgment?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u1_l4_mcq3" value="A"> A. Cloud computing</label>
+          <label class="option-label"><input type="radio" name="u1_l4_mcq3" value="B"> B. Explainable AI (XAI)</label>
+          <label class="option-label"><input type="radio" name="u1_l4_mcq3" value="C"> C. Edge computing</label>
+          <label class="option-label"><input type="radio" name="u1_l4_mcq3" value="D"> D. Algorithmic bias</label>
+        </div>
+        <div class="answer-feedback" id="fb-u1-l4-mcq3"></div>
+      </div>
+
+      <div class="type-label">2. True or False Questions</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <table class="tf-table">
+          <thead><tr><th>Statement</th><th class="tf-cell">Judgement</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. Algorithmic bias is bias in AI judgments caused by bias in the training data.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l4_tfa">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l4-tfa"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. Even if an AI's decision-making process is opaque, there is no problem as long as the result is correct.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l4_tfb">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l4-tfb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. Explainable AI (XAI) is a technology that makes it possible for humans to understand the AI's reasoning.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l4_tfc">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l4-tfc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. When an AI makes an incorrect judgment, who is responsible has already been clearly determined.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u1_l4_tfd">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l4-tfd"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">3. Match</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <p style="font-size: 13px; font-weight: 600; margin: 4px 0 10px 0;">Options: <strong>A. Fairness | B. Transparency | C. Privacy protection | D. Accountability</strong></p>
+        <table class="match-table">
+          <thead><tr><th>Description</th><th style="width: 220px;">Principle</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. Not unjustly discriminating against any particular person or group</td>
+              <td>
+                <select class="custom-select" name="u1_l4_ma">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Fairness</option>
+                  <option value="B">B. Transparency</option>
+                  <option value="C">C. Privacy protection</option>
+                  <option value="D">D. Accountability</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l4-ma"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. Showing the AI's decision-making process and inner workings clearly</td>
+              <td>
+                <select class="custom-select" name="u1_l4_mb">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Fairness</option>
+                  <option value="B">B. Transparency</option>
+                  <option value="C">C. Privacy protection</option>
+                  <option value="D">D. Accountability</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l4-mb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. Handling personal information appropriately and protecting privacy</td>
+              <td>
+                <select class="custom-select" name="u1_l4_mc">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Fairness</option>
+                  <option value="B">B. Transparency</option>
+                  <option value="C">C. Privacy protection</option>
+                  <option value="D">D. Accountability</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l4-mc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. Being answerable for the AI's decisions</td>
+              <td>
+                <select class="custom-select" name="u1_l4_md">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Fairness</option>
+                  <option value="B">B. Transparency</option>
+                  <option value="C">C. Privacy protection</option>
+                  <option value="D">D. Accountability</option>
+                </select>
+                <div class="answer-feedback" id="fb-u1-l4-md"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">4. Fill in the Blanks</div>
+      <div class="q-card" id="card-u1-l4-fill">
+        <div class="keyword-pill-bank">Keywords: [ algorithmic bias • responsibility • Explainable AI (XAI) ]</div>
+        <div class="passage-text">
+          As AI technology spreads, there is the issue of (a)
+          <select class="inline-select" name="u1_l4_fa">
+            <option value="">-- Choose (a) --</option>
+            <option value="algorithmic bias">algorithmic bias</option>
+            <option value="Explainable AI (XAI)">Explainable AI (XAI)</option>
+            <option value="responsibility">responsibility</option>
+          </select>,
+          in which bias arises in AI judgments due to bias in the training data. Also, for the 'black-box' problem, a technology called (b)
+          <select class="inline-select" name="u1_l4_fb">
+            <option value="">-- Choose (b) --</option>
+            <option value="algorithmic bias">algorithmic bias</option>
+            <option value="Explainable AI (XAI)">Explainable AI (XAI)</option>
+            <option value="responsibility">responsibility</option>
+          </select>
+          is being researched. Furthermore, when an AI makes an incorrect judgment, (c)
+          <select class="inline-select" name="u1_l4_fc">
+            <option value="">-- Choose (c) --</option>
+            <option value="algorithmic bias">algorithmic bias</option>
+            <option value="Explainable AI (XAI)">Explainable AI (XAI)</option>
+            <option value="responsibility">responsibility</option>
+          </select>
+          is questioned, but no clear standard has yet been established.
+        </div>
+        <div class="answer-feedback" id="fb-u1-l4-fill"></div>
+      </div>
+
+      <!-- ==============================
+           UNIT 2
+           ============================== -->
+      <div class="unit-heading">UNIT 2: CYBERSECURITY</div>
+
+      <!-- LESSON 2-1 -->
+      <div class="lesson-heading">Lesson 2-1: Cryptographic Technologies and Authentication</div>
+
+      <div class="type-label">1. Multiple Choice Questions (MCQ)</div>
+      <div class="q-card" id="card-u2-l1-mcq1">
+        <div class="q-title">1. Which type of encryption is mainly used to encrypt large amounts of session data quickly after a secure connection has been established?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u2_l1_mcq1" value="A"> A. Symmetric-key encryption</label>
+          <label class="option-label"><input type="radio" name="u2_l1_mcq1" value="B"> B. Public-key encryption</label>
+          <label class="option-label"><input type="radio" name="u2_l1_mcq1" value="C"> C. Hashing only</label>
+          <label class="option-label"><input type="radio" name="u2_l1_mcq1" value="D"> D. Plain-text transmission</label>
+        </div>
+        <div class="answer-feedback" id="fb-u2-l1-mcq1"></div>
+      </div>
+
+      <div class="q-card" id="card-u2-l1-mcq2">
+        <div class="q-title">2. Which process establishes a secure connection and verifies the identity of the server/domain before encrypted communication begins?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u2_l1_mcq2" value="A"> A. TLS handshake</label>
+          <label class="option-label"><input type="radio" name="u2_l1_mcq2" value="B"> B. Web search</label>
+          <label class="option-label"><input type="radio" name="u2_l1_mcq2" value="C"> C. File compression</label>
+          <label class="option-label"><input type="radio" name="u2_l1_mcq2" value="D"> D. Database indexing</label>
+        </div>
+        <div class="answer-feedback" id="fb-u2-l1-mcq2"></div>
+      </div>
+
+      <div class="q-card" id="card-u2-l1-mcq3">
+        <div class="q-title">3. Which pair correctly combines a knowledge factor and a possession factor?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u2_l1_mcq3" value="A"> A. Password + one-time code sent to a phone</label>
+          <label class="option-label"><input type="radio" name="u2_l1_mcq3" value="B"> B. Password + second password</label>
+          <label class="option-label"><input type="radio" name="u2_l1_mcq3" value="C"> C. Fingerprint + face recognition</label>
+          <label class="option-label"><input type="radio" name="u2_l1_mcq3" value="D"> D. Two security questions</label>
+        </div>
+        <div class="answer-feedback" id="fb-u2-l1-mcq3"></div>
+      </div>
+
+      <div class="type-label">2. True or False Questions</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <table class="tf-table">
+          <thead><tr><th>Statement</th><th class="tf-cell">Judgement</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. HTTPS communication uses both public-key cryptography and common-key cryptography.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l1_tfa">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l1-tfa"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. HTTPS communication exchanges all data using public-key cryptography.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l1_tfb">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l1-tfb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. Multi-factor authentication is a method that combines two or more of the three factors of authentication.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l1_tfc">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l1-tfc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. An example of multi-factor authentication is setting two passwords.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l1_tfd">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l1-tfd"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">3. Match</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <p style="font-size: 13px; font-weight: 600; margin: 4px 0 10px 0;">Options: <strong>A. Encryption | B. Digital signature | C. Digital certificate | D. Multi-factor authentication</strong></p>
+        <table class="match-table">
+          <thead><tr><th>Threat / Security Requirement</th><th style="width: 220px;">Technology</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. A password is leaked and unauthorized login occurs</td>
+              <td>
+                <select class="custom-select" name="u2_l1_ma">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Encryption</option>
+                  <option value="B">B. Digital signature</option>
+                  <option value="C">C. Digital certificate</option>
+                  <option value="D">D. Multi-factor authentication</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l1-ma"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. Data is altered during communication</td>
+              <td>
+                <select class="custom-select" name="u2_l1_mb">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Encryption</option>
+                  <option value="B">B. Digital signature</option>
+                  <option value="C">C. Digital certificate</option>
+                  <option value="D">D. Multi-factor authentication</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l1-mb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. I want to verify that the communication partner is authentic</td>
+              <td>
+                <select class="custom-select" name="u2_l1_mc">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Encryption</option>
+                  <option value="B">B. Digital signature</option>
+                  <option value="C">C. Digital certificate</option>
+                  <option value="D">D. Multi-factor authentication</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l1-mc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. I want to prevent communication content from being read by third parties</td>
+              <td>
+                <select class="custom-select" name="u2_l1_md">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Encryption</option>
+                  <option value="B">B. Digital signature</option>
+                  <option value="C">C. Digital certificate</option>
+                  <option value="D">D. Multi-factor authentication</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l1-md"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">4. Fill in the Blanks</div>
+      <div class="q-card" id="card-u2-l1-fill">
+        <div class="keyword-pill-bank">Keywords: [ certificate authority (CA) • common key • digital certificate ]</div>
+        <div class="passage-text">
+          First, the web server sends a (a)
+          <select class="inline-select" name="u2_l1_fa">
+            <option value="">-- Choose (a) --</option>
+            <option value="digital certificate">digital certificate</option>
+            <option value="certificate authority (CA)">certificate authority (CA)</option>
+            <option value="common key">common key</option>
+          </select>
+          and a public key to the browser. The browser verifies whether the server is authentic through a (b)
+          <select class="inline-select" name="u2_l1_fb">
+            <option value="">-- Choose (b) --</option>
+            <option value="digital certificate">digital certificate</option>
+            <option value="certificate authority (CA)">certificate authority (CA)</option>
+            <option value="common key">common key</option>
+          </select>.
+          Next, the browser creates a (c)
+          <select class="inline-select" name="u2_l1_fc">
+            <option value="">-- Choose (c) --</option>
+            <option value="digital certificate">digital certificate</option>
+            <option value="certificate authority (CA)">certificate authority (CA)</option>
+            <option value="common key">common key</option>
+          </select>
+          for communication and encrypts it with the server's public key before sending. After this, all data communication is encrypted using this (c).
+        </div>
+        <div class="answer-feedback" id="fb-u2-l1-fill"></div>
+      </div>
+
+      <!-- LESSON 2-2 -->
+      <div class="lesson-heading">Lesson 2-2: Network Security Design</div>
+
+      <div class="type-label">1. Multiple Choice Questions (MCQ)</div>
+      <div class="q-card" id="card-u2-l2-mcq1">
+        <div class="q-title">1. Which statement best describes defense in depth?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u2_l2_mcq1" value="A"> A. Using multiple independent security layers so that one failure does not expose the whole system</label>
+          <label class="option-label"><input type="radio" name="u2_l2_mcq1" value="B"> B. Using only one very strong password</label>
+          <label class="option-label"><input type="radio" name="u2_l2_mcq1" value="C"> C. Connecting all systems directly to the Internet</label>
+          <label class="option-label"><input type="radio" name="u2_l2_mcq1" value="D"> D. Removing all security controls to improve speed</label>
+        </div>
+        <div class="answer-feedback" id="fb-u2-l2-mcq1"></div>
+      </div>
+
+      <div class="q-card" id="card-u2-l2-mcq2">
+        <div class="q-title">2. Which device or function filters network traffic according to security rules and can block unauthorized connections?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u2_l2_mcq2" value="A"> A. Firewall</label>
+          <label class="option-label"><input type="radio" name="u2_l2_mcq2" value="B"> B. Word processor</label>
+          <label class="option-label"><input type="radio" name="u2_l2_mcq2" value="C"> C. Printer driver</label>
+          <label class="option-label"><input type="radio" name="u2_l2_mcq2" value="D"> D. Spreadsheet</label>
+        </div>
+        <div class="answer-feedback" id="fb-u2-l2-mcq2"></div>
+      </div>
+
+      <div class="q-card" id="card-u2-l2-mcq3">
+        <div class="q-title">3. What is the central idea of Zero Trust?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u2_l2_mcq3" value="A"> A. Never automatically trust users/devices merely because they are inside the network; continuously verify access</label>
+          <label class="option-label"><input type="radio" name="u2_l2_mcq3" value="B"> B. Trust everything inside the network permanently</label>
+          <label class="option-label"><input type="radio" name="u2_l2_mcq3" value="C"> C. Disable identity checks after first login</label>
+          <label class="option-label"><input type="radio" name="u2_l2_mcq3" value="D"> D. Give every user administrator privileges</label>
+        </div>
+        <div class="answer-feedback" id="fb-u2-l2-mcq3"></div>
+      </div>
+
+      <div class="type-label">2. True or False Questions</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <table class="tf-table">
+          <thead><tr><th>Statement</th><th class="tf-cell">Judgement</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. A firewall allows or denies communication based on rules set in advance.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l2_tfa">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l2-tfa"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. Using a VPN can reduce the risk of eavesdropping even on public Wi-Fi.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l2_tfb">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l2-tfb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. A DMZ is a system that exposes all servers to the outside.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l2_tfc">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l2-tfc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. Under the Zero Trust concept, no communication is trusted and is always verified.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l2_tfd">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l2-tfd"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">3. Match</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <p style="font-size: 13px; font-weight: 600; margin: 4px 0 10px 0;">Options: <strong>A. Network entry | B. Communication path | C. Server placement | D. Endpoints</strong></p>
+        <table class="match-table">
+          <thead><tr><th>Security Measure</th><th style="width: 220px;">Layer</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. Blocking unauthorized communication with a firewall</td>
+              <td>
+                <select class="custom-select" name="u2_l2_ma">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Network entry</option>
+                  <option value="B">B. Communication path</option>
+                  <option value="C">C. Server placement</option>
+                  <option value="D">D. Endpoints</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l2-ma"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. Encrypting communication with a VPN</td>
+              <td>
+                <select class="custom-select" name="u2_l2_mb">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Network entry</option>
+                  <option value="B">B. Communication path</option>
+                  <option value="C">C. Server placement</option>
+                  <option value="D">D. Endpoints</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l2-mb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. Installing antivirus software and keeping the OS updated</td>
+              <td>
+                <select class="custom-select" name="u2_l2_mc">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Network entry</option>
+                  <option value="B">B. Communication path</option>
+                  <option value="C">C. Server placement</option>
+                  <option value="D">D. Endpoints</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l2-mc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. Separating public-facing servers from the internal network using a DMZ</td>
+              <td>
+                <select class="custom-select" name="u2_l2_md">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Network entry</option>
+                  <option value="B">B. Communication path</option>
+                  <option value="C">C. Server placement</option>
+                  <option value="D">D. Endpoints</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l2-md"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">4. Fill in the Blanks</div>
+      <div class="q-card" id="card-u2-l2-fill">
+        <div class="keyword-pill-bank">Keywords: [ DMZ • defense in depth • firewall • VPN ]</div>
+        <div class="passage-text">
+          First, a (a)
+          <select class="inline-select" name="u2_l2_fa">
+            <option value="">-- Choose (a) --</option>
+            <option value="firewall">firewall</option>
+            <option value="DMZ">DMZ</option>
+            <option value="VPN">VPN</option>
+            <option value="defense in depth">defense in depth</option>
+          </select>
+          is installed at the entry/exit point of the network to block unauthorized communication based on rules. Web servers and other servers exposed to the outside are placed in a (b)
+          <select class="inline-select" name="u2_l2_fb">
+            <option value="">-- Choose (b) --</option>
+            <option value="firewall">firewall</option>
+            <option value="DMZ">DMZ</option>
+            <option value="VPN">VPN</option>
+            <option value="defense in depth">defense in depth</option>
+          </select>,
+          separated from the internal network. To connect safely from outside, communication is encrypted using a (c)
+          <select class="inline-select" name="u2_l2_fc">
+            <option value="">-- Choose (c) --</option>
+            <option value="firewall">firewall</option>
+            <option value="DMZ">DMZ</option>
+            <option value="VPN">VPN</option>
+            <option value="defense in depth">defense in depth</option>
+          </select>.
+          The concept of layering multiple measures in this way is called (d)
+          <select class="inline-select" name="u2_l2_fd">
+            <option value="">-- Choose (d) --</option>
+            <option value="firewall">firewall</option>
+            <option value="DMZ">DMZ</option>
+            <option value="VPN">VPN</option>
+            <option value="defense in depth">defense in depth</option>
+          </select>.
+        </div>
+        <div class="answer-feedback" id="fb-u2-l2-fill"></div>
+      </div>
+
+      <!-- LESSON 2-3 -->
+      <div class="lesson-heading">Lesson 2-3: Incident Response and Risk Management</div>
+
+      <div class="type-label">1. Multiple Choice Questions (MCQ)</div>
+      <div class="q-card" id="card-u2-l3-mcq1">
+        <div class="q-title">1. An attack or event that makes a service unavailable is primarily an example of:</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u2_l3_mcq1" value="A"> A. Service interruption</label>
+          <label class="option-label"><input type="radio" name="u2_l3_mcq1" value="B"> B. Image compression</label>
+          <label class="option-label"><input type="radio" name="u2_l3_mcq1" value="C"> C. Data visualization</label>
+          <label class="option-label"><input type="radio" name="u2_l3_mcq1" value="D"> D. Software licensing</label>
+        </div>
+        <div class="answer-feedback" id="fb-u2-l3-mcq1"></div>
+      </div>
+
+      <div class="q-card" id="card-u2-l3-mcq2">
+        <div class="q-title">2. Which stage aims to limit the spread and damage of an incident before the root cause is fully removed?</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u2_l3_mcq2" value="A"> A. Containment</label>
+          <label class="option-label"><input type="radio" name="u2_l3_mcq2" value="B"> B. Preparation</label>
+          <label class="option-label"><input type="radio" name="u2_l3_mcq2" value="C"> C. Recovery</label>
+          <label class="option-label"><input type="radio" name="u2_l3_mcq2" value="D"> D. Lessons learned</label>
+        </div>
+        <div class="answer-feedback" id="fb-u2-l3-mcq2"></div>
+      </div>
+
+      <div class="q-card" id="card-u2-l3-mcq3">
+        <div class="q-title">3. A simple risk score is commonly expressed as:</div>
+        <div class="options-grid">
+          <label class="option-label"><input type="radio" name="u2_l3_mcq3" value="A"> A. Impact × Likelihood</label>
+          <label class="option-label"><input type="radio" name="u2_l3_mcq3" value="B"> B. Speed + Storage</label>
+          <label class="option-label"><input type="radio" name="u2_l3_mcq3" value="C"> C. Users / Passwords</label>
+          <label class="option-label"><input type="radio" name="u2_l3_mcq3" value="D"> D. Cost − Time</label>
+        </div>
+        <div class="answer-feedback" id="fb-u2-l3-mcq3"></div>
+      </div>
+
+      <div class="type-label">2. True or False Questions</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <table class="tf-table">
+          <thead><tr><th>Statement</th><th class="tf-cell">Judgement</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. A security incident is a situation in which actual damage occurs due to an information security problem.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l3_tfa">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l3-tfa"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. In incident response, it is important to first prevent the spread of damage before removing the cause.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l3_tfb">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l3-tfb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. The size of a risk can be determined by impact alone.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l3_tfc">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l3-tfc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. The final stage of incident response is prevention of recurrence.</td>
+              <td class="tf-cell">
+                <select class="custom-select" name="u2_l3_tfd">
+                  <option value="">Select...</option>
+                  <option value="T">True (○)</option>
+                  <option value="F">False (×)</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l3-tfd"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">3. Match</div>
+      <div class="card" style="padding: 12px; overflow-x: auto;">
+        <p style="font-size: 13px; font-weight: 600; margin: 4px 0 10px 0;">Options: <strong>A. Preparation | B. Containment | C. Eradication | D. Prevention of recurrence</strong></p>
+        <table class="match-table">
+          <thead><tr><th>Action Taken</th><th style="width: 220px;">Stage</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>a. Establishing response procedures in advance, in preparation for incidents</td>
+              <td>
+                <select class="custom-select" name="u2_l3_ma">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Preparation</option>
+                  <option value="B">B. Containment</option>
+                  <option value="C">C. Eradication</option>
+                  <option value="D">D. Prevention of recurrence</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l3-ma"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>b. Disconnecting a malware-infected computer from the network</td>
+              <td>
+                <select class="custom-select" name="u2_l3_mb">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Preparation</option>
+                  <option value="B">B. Containment</option>
+                  <option value="C">C. Eradication</option>
+                  <option value="D">D. Prevention of recurrence</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l3-mb"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>c. Removing the malware infection</td>
+              <td>
+                <select class="custom-select" name="u2_l3_mc">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Preparation</option>
+                  <option value="B">B. Containment</option>
+                  <option value="C">C. Eradication</option>
+                  <option value="D">D. Prevention of recurrence</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l3-mc"></div>
+              </td>
+            </tr>
+            <tr>
+              <td>d. Analyzing the cause and taking measures so that the same incident does not occur again</td>
+              <td>
+                <select class="custom-select" name="u2_l3_md">
+                  <option value="">Choose...</option>
+                  <option value="A">A. Preparation</option>
+                  <option value="B">B. Containment</option>
+                  <option value="C">C. Eradication</option>
+                  <option value="D">D. Prevention of recurrence</option>
+                </select>
+                <div class="answer-feedback" id="fb-u2-l3-md"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="type-label">4. Fill in the Blanks</div>
+      <div class="q-card" id="card-u2-l3-fill">
+        <div class="keyword-pill-bank">Keywords: [ eradication • recovery • containment • prevention of recurrence • security incident ]</div>
+        <div class="passage-text">
+          A situation in which actual damage occurs due to an information security problem is called (a)
+          <select class="inline-select" name="u2_l3_fa">
+            <option value="">-- Choose (a) --</option>
+            <option value="security incident">security incident</option>
+            <option value="containment">containment</option>
+            <option value="eradication">eradication</option>
+            <option value="recovery">recovery</option>
+            <option value="prevention of recurrence">prevention of recurrence</option>
+          </select>.
+          When (a) occurs, (b)
+          <select class="inline-select" name="u2_l3_fb">
+            <option value="">-- Choose (b) --</option>
+            <option value="security incident">security incident</option>
+            <option value="containment">containment</option>
+            <option value="eradication">eradication</option>
+            <option value="recovery">recovery</option>
+            <option value="prevention of recurrence">prevention of recurrence</option>
+          </select>,
+          which prevents the spread of damage, is performed first, followed by (c)
+          <select class="inline-select" name="u2_l3_fc">
+            <option value="">-- Choose (c) --</option>
+            <option value="security incident">security incident</option>
+            <option value="containment">containment</option>
+            <option value="eradication">eradication</option>
+            <option value="recovery">recovery</option>
+            <option value="prevention of recurrence">prevention of recurrence</option>
+          </select>,
+          which removes the cause of the incident. After that, (d)
+          <select class="inline-select" name="u2_l3_fd">
+            <option value="">-- Choose (d) --</option>
+            <option value="security incident">security incident</option>
+            <option value="containment">containment</option>
+            <option value="eradication">eradication</option>
+            <option value="recovery">recovery</option>
+            <option value="prevention of recurrence">prevention of recurrence</option>
+          </select>,
+          which returns the system to its normal state, is performed, and finally (e)
+          <select class="inline-select" name="u2_l3_fe">
+            <option value="">-- Choose (e) --</option>
+            <option value="security incident">security incident</option>
+            <option value="containment">containment</option>
+            <option value="eradication">eradication</option>
+            <option value="recovery">recovery</option>
+            <option value="prevention of recurrence">prevention of recurrence</option>
+          </select>,
+          in which the cause is analyzed to prevent recurrence, is performed.
+        </div>
+        <div class="answer-feedback" id="fb-u2-l3-fill"></div>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- STICKY ACTION & PROGRESS BAR -->
+  <div class="sticky-bar no-print">
+    <div class="sticky-content">
+      <div class="progress-info">
+        <div class="progress-label">
+          <span>Answered: <strong id="answered-count">0</strong> / 100</span>
+          <span id="answered-pct">0%</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-submit" id="btnSubmitExam" onclick="gradeExam()">
+        ✅ Submit Examination
+      </button>
+    </div>
+  </div>
+
+  <!-- SCRIPT: MODEL ANSWERS & AUTO-GRADING LOGIC -->
+  <script>
+    // Exact official textbook model answers from Units 1 & 2
+    const modelAnswers = {
+      // Unit 1, Lesson 1-1 (13 questions)
+      u1_l1_mcq1: { ans: "B", text: "B. The spread of personal computers (PCs)" },
+      u1_l1_mcq2: { ans: "B", text: "B. Moore's Law" },
+      u1_l1_mcq3: { ans: "C", text: "C. Edge computing" },
+      u1_l1_tfa:  { ans: "T", text: "True (○)" },
+      u1_l1_tfb:  { ans: "T", text: "True (○)" },
+      u1_l1_tfc:  { ans: "T", text: "True (○)" },
+      u1_l1_tfd:  { ans: "F", text: "False (×) [EC is online buying/selling]" },
+      u1_l1_ma:   { ans: "B", text: "B. AR" },
+      u1_l1_mb:   { ans: "A", text: "A. Autonomous driving" },
+      u1_l1_mc:   { ans: "C", text: "C. VR" },
+      u1_l1_fa:   { ans: "personal computers (PCs)", text: "personal computers (PCs)" },
+      u1_l1_fb:   { ans: "the Internet", text: "the Internet" },
+      u1_l1_fc:   { ans: "smartphones", text: "smartphones" },
+
+      // Unit 1, Lesson 1-2 (14 questions)
+      u1_l2_mcq1: { ans: "A", text: "A. A branch of AI in which models learn patterns from data" },
+      u1_l2_mcq2: { ans: "A", text: "A. Producing text that sounds plausible and logical but is factually incorrect" },
+      u1_l2_mcq3: { ans: "A", text: "A. Hidden layers" },
+      u1_l2_tfa:  { ans: "T", text: "True (○)" },
+      u1_l2_tfb:  { ans: "F", text: "False (×) [Deep learning is within Machine Learning]" },
+      u1_l2_tfc:  { ans: "T", text: "True (○)" },
+      u1_l2_tfd:  { ans: "F", text: "False (×) [AI is broader than ML]" },
+      u1_l2_ma:   { ans: "A", text: "A. Machine learning" },
+      u1_l2_mb:   { ans: "B", text: "B. Deep learning" },
+      u1_l2_mc:   { ans: "C", text: "C. Generative AI" },
+      u1_l2_fa:   { ans: "Artificial Intelligence (AI)", text: "Artificial Intelligence (AI)" },
+      u1_l2_fb:   { ans: "Machine learning", text: "Machine learning" },
+      u1_l2_fc:   { ans: "Deep learning", text: "Deep learning" },
+      u1_l2_fd:   { ans: "Generative AI", text: "Generative AI" },
+
+      // Unit 1, Lesson 1-3 (14 questions)
+      u1_l3_mcq1: { ans: "A", text: "A. Recommendation system" },
+      u1_l3_mcq2: { ans: "D", text: "D. Logistics" },
+      u1_l3_mcq3: { ans: "B", text: "B. Lack of clarity about how AI reached its judgment or decision" },
+      u1_l3_tfa:  { ans: "T", text: "True (○)" },
+      u1_l3_tfb:  { ans: "T", text: "True (○)" },
+      u1_l3_tfc:  { ans: "F", text: "False (×) [Ethical judgments require human supervision]" },
+      u1_l3_tfd:  { ans: "T", text: "True (○)" },
+      u1_l3_ma:   { ans: "A", text: "A. Recommendation system" },
+      u1_l3_mb:   { ans: "B", text: "B. Voice assistant" },
+      u1_l3_mc:   { ans: "C", text: "C. Machine translation" },
+      u1_l3_md:   { ans: "D", text: "D. Face recognition" },
+      u1_l3_fa:   { ans: "recommendation", text: "recommendation" },
+      u1_l3_fb:   { ans: "voice assistant", text: "voice assistant" },
+      u1_l3_fc:   { ans: "machine translation", text: "machine translation" },
+
+      // Unit 1, Lesson 1-4 (14 questions)
+      u1_l4_mcq1: { ans: "C", text: "C. Slow computer processing speed" },
+      u1_l4_mcq2: { ans: "C", text: "C. Fairness" },
+      u1_l4_mcq3: { ans: "B", text: "B. Explainable AI (XAI)" },
+      u1_l4_tfa:  { ans: "T", text: "True (○)" },
+      u1_l4_tfb:  { ans: "F", text: "False (×) [Opacity prevents verifying correctness]" },
+      u1_l4_tfc:  { ans: "T", text: "True (○)" },
+      u1_l4_tfd:  { ans: "F", text: "False (×) [Standards are still evolving]" },
+      u1_l4_ma:   { ans: "A", text: "A. Fairness" },
+      u1_l4_mb:   { ans: "B", text: "B. Transparency" },
+      u1_l4_mc:   { ans: "C", text: "C. Privacy protection" },
+      u1_l4_md:   { ans: "D", text: "D. Accountability" },
+      u1_l4_fa:   { ans: "algorithmic bias", text: "algorithmic bias" },
+      u1_l4_fb:   { ans: "Explainable AI (XAI)", text: "Explainable AI (XAI)" },
+      u1_l4_fc:   { ans: "responsibility", text: "responsibility" },
+
+      // Unit 2, Lesson 2-1 (14 questions)
+      u2_l1_mcq1: { ans: "A", text: "A. Symmetric-key encryption" },
+      u2_l1_mcq2: { ans: "A", text: "A. TLS handshake" },
+      u2_l1_mcq3: { ans: "A", text: "A. Password + one-time code sent to a phone" },
+      u2_l1_tfa:  { ans: "T", text: "True (○)" },
+      u2_l1_tfb:  { ans: "F", text: "False (×) [Uses symmetric key for bulk data]" },
+      u2_l1_tfc:  { ans: "T", text: "True (○)" },
+      u2_l1_tfd:  { ans: "F", text: "False (×) [Two passwords are the same knowledge factor]" },
+      u2_l1_ma:   { ans: "D", text: "D. Multi-factor authentication" },
+      u2_l1_mb:   { ans: "B", text: "B. Digital signature" },
+      u2_l1_mc:   { ans: "C", text: "C. Digital certificate" },
+      u2_l1_md:   { ans: "A", text: "A. Encryption" },
+      u2_l1_fa:   { ans: "digital certificate", text: "digital certificate" },
+      u2_l1_fb:   { ans: "certificate authority (CA)", text: "certificate authority (CA)" },
+      u2_l1_fc:   { ans: "common key", text: "common key" },
+
+      // Unit 2, Lesson 2-2 (15 questions)
+      u2_l2_mcq1: { ans: "A", text: "A. Using multiple independent security layers so that one failure does not expose the whole system" },
+      u2_l2_mcq2: { ans: "A", text: "A. Firewall" },
+      u2_l2_mcq3: { ans: "A", text: "A. Never automatically trust users/devices merely because they are inside the network; continuously verify access" },
+      u2_l2_tfa:  { ans: "T", text: "True (○)" },
+      u2_l2_tfb:  { ans: "T", text: "True (○)" },
+      u2_l2_tfc:  { ans: "F", text: "False (×) [DMZ separates public servers from internal network]" },
+      u2_l2_tfd:  { ans: "T", text: "True (○)" },
+      u2_l2_ma:   { ans: "A", text: "A. Network entry" },
+      u2_l2_mb:   { ans: "B", text: "B. Communication path" },
+      u2_l2_mc:   { ans: "D", text: "D. Endpoints" },
+      u2_l2_md:   { ans: "C", text: "C. Server placement" },
+      u2_l2_fa:   { ans: "firewall", text: "firewall" },
+      u2_l2_fb:   { ans: "DMZ", text: "DMZ" },
+      u2_l2_fc:   { ans: "VPN", text: "VPN" },
+      u2_l2_fd:   { ans: "defense in depth", text: "defense in depth" },
+
+      // Unit 2, Lesson 2-3 (16 questions)
+      u2_l3_mcq1: { ans: "A", text: "A. Service interruption" },
+      u2_l3_mcq2: { ans: "A", text: "A. Containment" },
+      u2_l3_mcq3: { ans: "A", text: "A. Impact × Likelihood" },
+      u2_l3_tfa:  { ans: "T", text: "True (○)" },
+      u2_l3_tfb:  { ans: "T", text: "True (○)" },
+      u2_l3_tfc:  { ans: "F", text: "False (×) [Risk size = Impact × Likelihood]" },
+      u2_l3_tfd:  { ans: "T", text: "True (○)" },
+      u2_l3_ma:   { ans: "A", text: "A. Preparation" },
+      u2_l3_mb:   { ans: "B", text: "B. Containment" },
+      u2_l3_mc:   { ans: "C", text: "C. Eradication" },
+      u2_l3_md:   { ans: "D", text: "D. Prevention of recurrence" },
+      u2_l3_fa:   { ans: "security incident", text: "security incident" },
+      u2_l3_fb:   { ans: "containment", text: "containment" },
+      u2_l3_fc:   { ans: "eradication", text: "eradication" },
+      u2_l3_fd:   { ans: "recovery", text: "recovery" },
+      u2_l3_fe:   { ans: "prevention of recurrence", text: "prevention of recurrence" }
+    };
+
+    const totalQuestions = Object.keys(modelAnswers).length; // Exactly 100
+
+    // Highlight radio button selections
+    document.querySelectorAll('.option-label input[type="radio"]').forEach(radio => {
+      radio.addEventListener('change', function() {
+        const name = this.name;
+        document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+          r.closest('.option-label').classList.remove('selected');
+        });
+        if (this.checked) {
+          this.closest('.option-label').classList.add('selected');
+        }
+        updateProgress();
+      });
+    });
+
+    // Track select dropdown updates
+    document.querySelectorAll('select').forEach(sel => {
+      sel.addEventListener('change', updateProgress);
+    });
+
+    function getStudentAnswer(key) {
+      const radios = document.querySelectorAll(`input[name="${key}"]`);
+      if (radios.length > 0) {
+        for (let r of radios) {
+          if (r.checked) return r.value;
+        }
+        return "";
+      }
+      const select = document.querySelector(`select[name="${key}"]`);
+      if (select) {
+        return select.value.trim();
+      }
+      return "";
+    }
+
+    function updateProgress() {
+      let answered = 0;
+      for (let key in modelAnswers) {
+        if (getStudentAnswer(key) !== "") {
+          answered++;
+        }
+      }
+      const pct = Math.round((answered / totalQuestions) * 100);
+      document.getElementById('answered-count').innerText = answered;
+      document.getElementById('answered-pct').innerText = pct + '%';
+      document.getElementById('progress-bar').style.width = pct + '%';
+    }
+
+    function gradeExam() {
+      const studentName = document.getElementById('studentName').value.trim();
+      const studentEmail = document.getElementById('studentEmail').value.trim();
+
+      if (!studentName) {
+        alert("Please enter your Full Name before submitting.");
+        document.getElementById('studentName').focus();
+        return;
+      }
+
+      // Email validation regex
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!studentEmail || !emailRegex.test(studentEmail)) {
+        alert("Please state a valid Email Address before submitting your exam.");
+        document.getElementById('studentEmail').focus();
+        return;
+      }
+
+      let answered = 0;
+      for (let key in modelAnswers) {
+        if (getStudentAnswer(key) !== "") answered++;
+      }
+
+      if (answered < totalQuestions) {
+        const confirmSubmit = confirm(`You have answered ${answered} out of ${totalQuestions} questions. Unanswered questions will be counted as incorrect. Do you want to submit now?`);
+        if (!confirmSubmit) return;
+      }
+
+      // Calculate score
+      let totalScore = 0;
+      let unit1Score = 0;
+      let unit2Score = 0;
+
+      for (let key in modelAnswers) {
+        const studentAns = getStudentAnswer(key);
+        const correctInfo = modelAnswers[key];
+        const isCorrect = (studentAns === correctInfo.ans);
+
+        if (isCorrect) {
+          totalScore++;
+          if (key.startsWith('u1')) unit1Score++;
+          else if (key.startsWith('u2')) unit2Score++;
+        }
+
+        // Show feedback for each question
+        let fbEl = document.getElementById('fb-' + key.replace(/_/g, '-'));
+        if (!fbEl) {
+          // If in table row or fill in blank
+          if (key.endsWith('fa') || key.endsWith('fb') || key.endsWith('fc') || key.endsWith('fd') || key.endsWith('fe')) {
+            const fillCard = key.substring(0, 5); // e.g. u1_l1
+            fbEl = document.getElementById(`fb-${fillCard.replace(/_/g, '-')}-fill`);
+          }
+        }
+
+        // Apply visual styling to cards or table cells
+        const qCard = document.getElementById(`card-${key.replace(/_/g, '-')}`);
+        if (qCard) {
+          qCard.classList.remove('review-correct', 'review-incorrect');
+          qCard.classList.add(isCorrect ? 'review-correct' : 'review-incorrect');
+          if (fbEl) {
+            fbEl.className = 'answer-feedback show ' + (isCorrect ? 'feedback-correct' : 'feedback-incorrect');
+            fbEl.innerHTML = isCorrect 
+              ? `✅ Correct! (${correctInfo.text})` 
+              : `❌ Incorrect. Your Answer: <strong>${studentAns || 'None'}</strong> | Model Answer: <strong>${correctInfo.text}</strong>`;
+          }
+        } else {
+          // Dropdowns in tables
+          const sel = document.querySelector(`select[name="${key}"]`);
+          if (sel) {
+            sel.style.borderColor = isCorrect ? 'var(--success)' : 'var(--danger)';
+            sel.style.backgroundColor = isCorrect ? '#e8f5e9' : '#ffebee';
+          }
+        }
+      }
+
+      // Populate Result Certificate & Dashboard
+      const pctScore = Math.round((totalScore / totalQuestions) * 100);
+      let grade = "Needs Improvement";
+      if (pctScore >= 85) grade = "Excellent (Distinction)";
+      else if (pctScore >= 75) grade = "Very Good";
+      else if (pctScore >= 65) grade = "Good";
+      else if (pctScore >= 50) grade = "Pass";
+
+      document.getElementById('res-score-pct').innerText = pctScore + '%';
+      document.getElementById('res-score-raw').innerText = `${totalScore}/100`;
+      document.getElementById('res-grade-title').innerText = grade;
+      document.getElementById('res-unit1-score').innerText = `${unit1Score} / 55`;
+      document.getElementById('res-unit2-score').innerText = `${unit2Score} / 45`;
+      
+      const now = new Date();
+      const dateStr = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
+      document.getElementById('res-student-header').innerHTML = 
+        `<strong>Student:</strong> ${studentName} &nbsp;|&nbsp; <strong>Email:</strong> ${studentEmail} &nbsp;|&nbsp; <strong>Date:</strong> ${dateStr}`;
+
+      // Disable inputs to lock exam
+      document.querySelectorAll('input, select').forEach(el => el.disabled = true);
+      document.getElementById('btnSubmitExam').style.display = 'none';
+
+      // Show results dashboard and scroll smoothly
+      const resultsSection = document.getElementById('results-section');
+      resultsSection.style.display = 'block';
+      resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Initialize progress on load
+    updateProgress();
+  </script>
+</body>
+</html>
